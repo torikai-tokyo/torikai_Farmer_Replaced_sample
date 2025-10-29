@@ -1,0 +1,43 @@
+clear()
+change_hat(Hats.Dinosaur_Hat)
+do_North_move = False
+do_South_move = True
+dont_move_count = 0
+
+while True:
+	# ドローンが動けなくなった（尾が最長になったので尾先にドローンがぶつかってる）ら
+	# 再度恐竜の帽子を被り直して骨を収穫し作業を再開させる
+	if dont_move_count > 10:
+		print('dont move')
+		change_hat(Hats.Dinosaur_Hat)
+		dont_move_count = 0
+	elif not can_move(North) and not can_move(East) and not can_move(South) and not can_move(West):
+		dont_move_count = dont_move_count + 1
+	else:
+		# もし尾先以外にぶつかってしまってカウントが上がってしまった場合はリセット
+		dont_move_count = 0
+		
+	x, y = get_pos_x(), get_pos_y()
+	if can_harvest():
+		harvest()
+	
+	if y == 0 and x < get_world_size() - 1:
+		move(East)
+		do_North_move = True
+		do_South_move = False	
+	else:
+		if y == get_world_size() - 1:
+			move(West)
+			move(South)
+			do_North_move = False
+			do_South_move = True
+		elif y == 1 and x > 0 and x != get_world_size() - 1:
+			move(West)
+			move(North)
+			do_North_move = True
+			do_South_move = False
+		else:
+			if do_North_move:
+				move(North)
+			elif do_South_move:
+				move(South)
